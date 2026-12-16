@@ -10,15 +10,16 @@ import {
   type CSSProperties,
 } from "react";
 import { ar } from "../content/ar";
+import { toArabicIndicDigits, useStyleTransition } from "../lib/motion";
+import { SCRIPT_FONTS, type KeepsakeStyleId } from "../lib/styles";
 import {
   Divider,
   DownloadIcon,
   InterlaceVertical,
   RulingBracket,
 } from "../components/ornaments";
-import { exportKeepsake, type KeepsakeStyleId } from "../components/exportKeepsake";
+import { exportKeepsake } from "../components/exportKeepsake";
 
-const MAX_NAME_LENGTH = 24;
 const MIN_PREVIEW_FONT_PX = 18;
 
 const HTML_SPECIAL_RE = /[<>&]/g;
@@ -26,13 +27,6 @@ const LINE_BREAK_OR_TAB_RE = /[\r\n\t]+/g;
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F-\u009F]/g;
 const BIDI_CONTROLS_RE = /[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/g;
 const MULTI_SPACE_RE = /\s+/g;
-
-const STYLE_FONT_STACKS: Record<KeepsakeStyleId, string> = {
-  naskh: '"Amiri", serif',
-  ruqaa: '"Aref Ruqaa", serif',
-  kufi: '"Reem Kufi", sans-serif',
-  nastaliq: '"Noto Nastaliq Urdu", serif',
-};
 
 type StudioStatusKind = "idle" | "busy" | "done" | "error";
 
@@ -46,18 +40,14 @@ function sanitizeName(raw: string): string {
     .trim();
 }
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export function NameStudio() {
+  const maxLength = ar.studio.maxLength;
+
   const [rawInput, setRawInput] = useState("");
   const [committedInput, setCommittedInput] = useState("");
+  const [wasTruncated, setWasTruncated] = useState(false);
   const [styleId, setStyleId] = useState<KeepsakeStyleId>("naskh");
-  const [isFading, setIsFading] = useState(false);
+  const { isFading, triggerFade } = useStyleTransition();
   const [isBusy, setIsBusy] = useState(false);
   const [statusKind, setStatusKind] = useState<StudioStatusKind>("idle");
   const [announcedStyle, setAnnouncedStyle] = useState<KeepsakeStyleId | null>(null);
@@ -65,8 +55,6 @@ export function NameStudio() {
   const isComposingRef = useRef(false);
   const busyRef = useRef(false);
   const mountedRef = useRef(true);
-  const fadeFrame1Ref = useRef<number | null>(null);
-  const fadeFrame2Ref = useRef<number | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const displayRef = useRef<HTMLSpanElement>(null);
@@ -75,26 +63,15 @@ export function NameStudio() {
   const sanitizedName = useMemo(() => sanitizeName(committedInput), [committedInput]);
   const isPlaceholder = sanitizedName.length === 0;
   const previewText = isPlaceholder ? ar.studio.defaultName : sanitizedName;
-
-  const cancelPendingFade = useCallback(() => {
-    if (typeof window === "undefined") return;
-    if (fadeFrame1Ref.current !== null) {
-      window.cancelAnimationFrame(fadeFrame1Ref.current);
-      fadeFrame1Ref.current = null;
-    }
-    if (fadeFrame2Ref.current !== null) {
-      window.cancelAnimationFrame(fadeFrame2Ref.current);
-      fadeFrame2Ref.current = null;
-    }
-  }, []);
+  const charCount = rawInput.length;
+  const isAtLimit = charCount >= maxLength;
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      cancelPendingFade();
     };
-  }, [cancelPendingFade]);
+  }, []);
 
   const fitPreviewFont = useCallback(() => {
     const stageEl = stageRef.current;
@@ -186,6 +163,18 @@ export function NameStudio() {
     };
   }, [fitPreviewFont]);
 
+  const applyBoundedInput = useCallback(
+    (value: string) => {
+      const overLimit = value.length > maxLength;
+      const bounded = overLimit ? value.slice(0, maxLength) : value;
+      setWasTruncated(overLimit);
+      setRawInput(bounded);
+      setCommittedInput(bounded);
+      setStatusKind((prev) => (prev === "error" ? "idle" : prev));
+    },
+    [maxLength],
+  );
+
   const handleInputChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       const value = event.currentTarget.value;
@@ -193,27 +182,22 @@ export function NameStudio() {
         setRawInput(value);
         return;
       }
-
-      const bounded = value.length > MAX_NAME_LENGTH ? value.slice(0, MAX_NAME_LENGTH) : value;
-      setRawInput(bounded);
-      setCommittedInput(bounded);
-      setStatusKind((prev) => (prev === "error" ? "idle" : prev));
+      applyBoundedInput(value);
     },
-    [],
+    [applyBoundedInput],
   );
 
   const handleCompositionStart = useCallback(() => {
     isComposingRef.current = true;
   }, []);
 
-  const handleCompositionEnd = useCallback((event: CompositionEvent<HTMLInputElement>) => {
-    isComposingRef.current = false;
-    const value = event.currentTarget.value;
-    const bounded = value.length > MAX_NAME_LENGTH ? value.slice(0, MAX_NAME_LENGTH) : value;
-    setRawInput(bounded);
-    setCommittedInput(bounded);
-    setStatusKind((prev) => (prev === "error" ? "idle" : prev));
-  }, []);
+  const handleCompositionEnd = useCallback(
+    (event: CompositionEvent<HTMLInputElement>) => {
+      isComposingRef.current = false;
+      applyBoundedInput(event.currentTarget.value);
+    },
+    [applyBoundedInput],
+  );
 
   const handleStyleSelect = useCallback(
     (nextStyle: KeepsakeStyleId) => {
@@ -222,35 +206,19 @@ export function NameStudio() {
       setAnnouncedStyle(nextStyle);
       setStatusKind("idle");
 
-      if (!isChanging) {
-        return;
+      if (isChanging) {
+        triggerFade();
       }
-
-      cancelPendingFade();
-
-      if (prefersReducedMotion() || typeof window === "undefined") {
-        setIsFading(false);
-        return;
-      }
-
-      setIsFading(true);
-      fadeFrame1Ref.current = window.requestAnimationFrame(() => {
-        fadeFrame1Ref.current = null;
-        fadeFrame2Ref.current = window.requestAnimationFrame(() => {
-          fadeFrame2Ref.current = null;
-          setIsFading(false);
-        });
-      });
     },
-    [cancelPendingFade, styleId],
+    [styleId, triggerFade],
   );
 
   const handleDownload = useCallback(async () => {
-    if (busyRef.current) {
+    if (busyRef.current || isPlaceholder) {
       return;
     }
 
-    const capturedName = sanitizedName || ar.studio.defaultName;
+    const capturedName = sanitizedName;
     const capturedStyle = styleId;
 
     busyRef.current = true;
@@ -273,7 +241,7 @@ export function NameStudio() {
         setIsBusy(false);
       }
     }
-  }, [sanitizedName, styleId]);
+  }, [isPlaceholder, sanitizedName, styleId]);
 
   const announcedStyleLabel = useMemo(() => {
     if (!announcedStyle) return null;
@@ -281,14 +249,22 @@ export function NameStudio() {
     return match ? match.label : null;
   }, [announcedStyle]);
 
-  const statusPrimaryText =
-    statusKind === "busy"
+  const statusPrimaryText = isPlaceholder
+    ? ar.studio.emptyHint
+    : statusKind === "busy"
       ? ar.studio.statusBusy
       : statusKind === "done"
         ? ar.studio.statusDone
         : statusKind === "error"
           ? ar.studio.statusError
           : ar.studio.statusIdle;
+
+  const counterText = `${toArabicIndicDigits(charCount)} / ${toArabicIndicDigits(maxLength)} ${ar.studio.counterSuffix}`;
+  const fieldNotice = wasTruncated
+    ? ar.studio.truncatedNotice
+    : isAtLimit
+      ? ar.studio.limitReached
+      : null;
 
   const displayClasses = [
     "studio-name-display",
@@ -300,7 +276,7 @@ export function NameStudio() {
     .join(" ");
 
   const displayStyle = {
-    "--name-font": STYLE_FONT_STACKS[styleId],
+    "--name-font": SCRIPT_FONTS[styleId].cssStack,
   } as CSSProperties;
 
   return (
@@ -315,23 +291,38 @@ export function NameStudio() {
 
         <div className="studio-workbench">
           <div className="studio-field-group">
-            <label className="studio-label" htmlFor="studio-name-input">
-              {ar.studio.fieldLabel}
-            </label>
+            <div className="studio-field-head">
+              <label className="studio-label" htmlFor="studio-name-input">
+                {ar.studio.fieldLabel}
+              </label>
+              <span
+                id="studio-name-counter"
+                className={
+                  isAtLimit ? "studio-counter studio-counter--limit" : "studio-counter"
+                }
+              >
+                {counterText}
+              </span>
+            </div>
             <input
               id="studio-name-input"
               className="studio-input"
               type="text"
               dir="rtl"
-              maxLength={MAX_NAME_LENGTH}
               autoComplete="off"
               spellCheck={false}
+              aria-describedby="studio-name-counter"
               placeholder={ar.studio.placeholder}
               value={rawInput}
               onChange={handleInputChange}
               onCompositionStart={handleCompositionStart}
               onCompositionEnd={handleCompositionEnd}
             />
+            {fieldNotice && (
+              <p className="studio-field-notice" role="status" aria-live="polite">
+                {fieldNotice}
+              </p>
+            )}
           </div>
 
           <div className="studio-styles-group">
@@ -378,12 +369,16 @@ export function NameStudio() {
                 </div>
               </div>
             </div>
+            {isPlaceholder && (
+              <p className="studio-sample-badge">{ar.studio.samplePreviewBadge}</p>
+            )}
           </div>
 
           <div className="studio-actions">
             <button
               type="button"
               className="btn-primary studio-download-btn"
+              disabled={isBusy || isPlaceholder}
               aria-busy={isBusy}
               onClick={handleDownload}
             >

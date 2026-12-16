@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { prefersReducedMotion, subscribeReducedMotion } from "../lib/motion";
 
 type RevealCallback = () => void;
 
@@ -63,17 +64,12 @@ function useRevealTarget(targetRef: RefObject<HTMLElement | null>): {
       return;
     }
 
-    const mediaQuery =
-      typeof window.matchMedia === "function"
-        ? window.matchMedia("(prefers-reduced-motion: reduce)")
-        : null;
-
     const markVisible = () => {
       unobserveElement(el);
       setVisible(true);
     };
 
-    if (mediaQuery?.matches || typeof IntersectionObserver === "undefined") {
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
       setReady(false);
       setVisible(true);
       return;
@@ -94,31 +90,17 @@ function useRevealTarget(targetRef: RefObject<HTMLElement | null>): {
       markVisible();
     };
 
-    const handleMotionChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
+    el.addEventListener("focusin", handleFocusIn);
+    const unsubscribeMotion = subscribeReducedMotion((reduced) => {
+      if (reduced) {
         setReady(false);
         markVisible();
       }
-    };
-
-    el.addEventListener("focusin", handleFocusIn);
-    if (mediaQuery) {
-      if (typeof mediaQuery.addEventListener === "function") {
-        mediaQuery.addEventListener("change", handleMotionChange);
-      } else {
-        mediaQuery.addListener(handleMotionChange);
-      }
-    }
+    });
 
     return () => {
       el.removeEventListener("focusin", handleFocusIn);
-      if (mediaQuery) {
-        if (typeof mediaQuery.removeEventListener === "function") {
-          mediaQuery.removeEventListener("change", handleMotionChange);
-        } else {
-          mediaQuery.removeListener(handleMotionChange);
-        }
-      }
+      unsubscribeMotion();
       unobserveElement(el);
     };
   }, [targetRef]);

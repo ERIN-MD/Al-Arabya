@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { prefersReducedMotion, subscribeReducedMotion } from "../lib/motion";
 import { requestScrollRecompute, useScrollFrame, type ScrollSnapshot } from "./useScrollProgress";
 
 const GUIDE_VIEWPORT_RATIO = 0.58;
@@ -64,26 +65,13 @@ export function useTimelineProgress({
       return;
     }
 
-    const mediaQuery =
-      typeof window.matchMedia === "function"
-        ? window.matchMedia("(prefers-reduced-motion: reduce)")
-        : null;
-
-    reducedMotionRef.current = Boolean(mediaQuery?.matches);
+    reducedMotionRef.current = prefersReducedMotion();
     requestScrollRecompute();
 
-    const handleMotionChange = (event: MediaQueryListEvent) => {
-      reducedMotionRef.current = event.matches;
+    const unsubscribeMotion = subscribeReducedMotion((reduced) => {
+      reducedMotionRef.current = reduced;
       requestScrollRecompute();
-    };
-
-    if (mediaQuery) {
-      if (typeof mediaQuery.addEventListener === "function") {
-        mediaQuery.addEventListener("change", handleMotionChange);
-      } else {
-        mediaQuery.addListener(handleMotionChange);
-      }
-    }
+    });
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
@@ -99,13 +87,7 @@ export function useTimelineProgress({
     }
 
     return () => {
-      if (mediaQuery) {
-        if (typeof mediaQuery.removeEventListener === "function") {
-          mediaQuery.removeEventListener("change", handleMotionChange);
-        } else {
-          mediaQuery.removeListener(handleMotionChange);
-        }
-      }
+      unsubscribeMotion();
       if (resizeObserver) {
         resizeObserver.disconnect();
         resizeObserver = null;

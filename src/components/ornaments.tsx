@@ -241,6 +241,25 @@ export function CloseIcon({ className }: OrnamentProps) {
   );
 }
 
+export function MenuIcon({ className }: OrnamentProps) {
+  return (
+    <svg viewBox="0 0 20 20" className={className} {...DECOR}>
+      <path d="M3 5 H17 M3 10 H17 M3 15 H17" {...ICON_STROKE} />
+    </svg>
+  );
+}
+
+export function ExternalLinkIcon({ className }: OrnamentProps) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} {...DECOR}>
+      <path
+        d="M6.5 3.5 H3.5 V12.5 H12.5 V9.5 M8.5 3.5 H12.5 V7.5 M12.5 3.5 L7 9"
+        {...ICON_STROKE}
+      />
+    </svg>
+  );
+}
+
 /* Small manuscript marks (Part 08.7) */
 
 export function BentTick({ className }: OrnamentProps) {
@@ -262,7 +281,8 @@ export function OpenSquare({ className }: OrnamentProps) {
 export function HashMark({ className }: OrnamentProps) {
   return (
     <svg viewBox="0 0 24 18" className={className} {...DECOR}>
-      <path d="M9 4 L7 14 M15 4 L13 14 M5 8 H18 M4 11 H17" {...STROKE_BASE} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <polygon points="12,3 17,9 12,15 7,9" {...STROKE_BASE} strokeLinejoin="round" />
+      <circle cx={12} cy={9} r={1.5} fill="currentColor" />
     </svg>
   );
 }
@@ -270,7 +290,8 @@ export function HashMark({ className }: OrnamentProps) {
 export function TwinDiagonals({ className }: OrnamentProps) {
   return (
     <svg viewBox="0 0 24 18" className={className} {...DECOR}>
-      <path d="M6 13 L12 5 M12 13 L18 5" {...STROKE_BASE} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <circle cx={8.5} cy={9} r={2.5} {...STROKE_BASE} />
+      <circle cx={15.5} cy={9} r={2.5} {...STROKE_BASE} />
     </svg>
   );
 }
@@ -338,7 +359,9 @@ export function FigureMark({ kind, className }: OrnamentProps & { kind: FigureMa
   if (kind === "threeLines") {
     return (
       <svg viewBox="0 0 14 10" className={className} {...DECOR}>
-        <path d="M7 1 H14 M4 5 H14 M1 9 H14" {...STROKE_BASE} vectorEffect="non-scaling-stroke" />
+        <circle cx={7} cy={2.5} r={1.3} fill="currentColor" />
+        <circle cx={3.8} cy={7.5} r={1.3} fill="currentColor" />
+        <circle cx={10.2} cy={7.5} r={1.3} fill="currentColor" />
       </svg>
     );
   }
@@ -437,7 +460,11 @@ export function AlphabetMark({ kind, className }: OrnamentProps & { kind: Alphab
         </>
       )}
       {kind === "threeTicks" && (
-        <path d="M4 4 V6 M7 4 V6 M10 4 V6" fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" />
+        <>
+          <circle cx={7} cy={2.8} r={1.2} fill="currentColor" />
+          <circle cx={4.2} cy={7.2} r={1.2} fill="currentColor" />
+          <circle cx={9.8} cy={7.2} r={1.2} fill="currentColor" />
+        </>
       )}
       {kind === "diamond" && <polygon points="7,3 9,5 7,7 5,5" fill="currentColor" />}
       {kind === "openSquare" && <rect x={4.5} y={2.5} width={5} height={5} {...STROKE_BASE} />}
@@ -502,12 +529,15 @@ export function CalligrapherMark({ kind, className }: OrnamentProps & { kind: Ca
       )}
       {kind === "slantDot" && (
         <>
-          <path d="M7 11 L17 5" {...STROKE_BASE} strokeLinecap="round" />
-          <circle cx={12} cy={14} r={1.5} fill="currentColor" />
+          <circle cx={12} cy={9} r={4} {...STROKE_BASE} />
+          <circle cx={12} cy={9} r={1.4} fill="currentColor" />
         </>
       )}
       {kind === "interlacedDiagonals" && (
-        <path d="M8 13 L16 5 M8 5 L11.2 8.2 M12.8 9.8 L16 13" {...STROKE_BASE} strokeLinecap="round" />
+        <>
+          <polygon points="12,3 18,9 12,15 6,9" {...STROKE_BASE} strokeLinejoin="round" />
+          <polygon points="12,6.5 14.5,9 12,11.5 9.5,9" fill="currentColor" />
+        </>
       )}
     </svg>
   );
@@ -528,7 +558,7 @@ const SCRIPT_PATHS: Record<Exclude<ScriptPlateKind, "ruqaa">, string> = {
   naskh: "M3 5 C8 5 12 12 21 13 M3 16 H21",
   thuluth: "M5 12 L19 3 M7 14 H14 M9 17 H16",
   diwani: "M2 10 C7 1 12 18 22 6 M2 6 C9 17 16 0 22 10",
-  nastaliq: "M3 13 L8 9 M10 11 L15 7 M17 9 L22 5",
+  nastaliq: "M3 12 Q9 5 14 10 T22 6",
 };
 
 export function ScriptPlate({ kind, className }: OrnamentProps & { kind: ScriptPlateKind }) {
@@ -590,8 +620,8 @@ export function ProofreaderMark({ kind, className }: OrnamentProps & { kind: Pro
         </>
       ) : (
         <>
-          <path d="M7 5 L15 13" {...STROKE_BASE} strokeLinecap="round" />
-          <circle cx={15} cy={13} r={1.5} {...STROKE_BASE} />
+          <circle cx={9} cy={9} r={2.5} {...STROKE_BASE} />
+          <circle cx={15} cy={9} r={1.5} fill="currentColor" />
         </>
       )}
     </svg>

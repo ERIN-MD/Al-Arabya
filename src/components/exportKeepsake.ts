@@ -1,13 +1,14 @@
 import { ar } from "../content/ar";
+import { SCRIPT_FONTS, type KeepsakeStyleId, type ScriptFontConfig } from "../lib/styles";
 
-export type KeepsakeStyleId = "naskh" | "ruqaa" | "kufi" | "nastaliq";
+export type { KeepsakeStyleId };
 
 export interface ExportKeepsakeOptions {
   readonly name: string;
   readonly style: KeepsakeStyleId;
 }
 
-export type KeepsakeExportErrorCode = "context" | "blob" | "url" | "download";
+export type KeepsakeExportErrorCode = "empty" | "context" | "blob" | "url" | "download";
 
 export class KeepsakeExportError extends Error {
   readonly code: KeepsakeExportErrorCode;
@@ -18,35 +19,6 @@ export class KeepsakeExportError extends Error {
     this.code = code;
   }
 }
-
-interface FontConfig {
-  readonly primary: string;
-  readonly stack: string;
-  readonly weight: number;
-}
-
-const STYLE_FONTS: Record<KeepsakeStyleId, FontConfig> = {
-  naskh: {
-    primary: "Amiri",
-    stack: '"Amiri", "Tahoma", serif',
-    weight: 700,
-  },
-  ruqaa: {
-    primary: "Aref Ruqaa",
-    stack: '"Aref Ruqaa", "Tahoma", serif',
-    weight: 700,
-  },
-  kufi: {
-    primary: "Reem Kufi",
-    stack: '"Reem Kufi", "Tahoma", sans-serif',
-    weight: 700,
-  },
-  nastaliq: {
-    primary: "Noto Nastaliq Urdu",
-    stack: '"Noto Nastaliq Urdu", "Tahoma", serif',
-    weight: 700,
-  },
-};
 
 const CAPTION_FONT_PRIMARY = "Noto Naskh Arabic";
 const CAPTION_FONT_STACK = '"Noto Naskh Arabic", "Amiri", "Tahoma", serif';
@@ -67,7 +39,7 @@ const FONT_LOAD_TIMEOUT_MS = 3000;
 const REVOKE_DELAY_MS = 30_000;
 
 async function waitForFonts(
-  font: FontConfig,
+  font: ScriptFontConfig,
   nameText: string,
   captionText: string,
 ): Promise<void> {
@@ -154,9 +126,12 @@ function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 export async function exportKeepsake(options: ExportKeepsakeOptions): Promise<void> {
-  const capturedName = options.name.trim() || ar.studio.defaultName;
+  const capturedName = options.name.trim();
+  if (!capturedName) {
+    throw new KeepsakeExportError("empty", "Name is required");
+  }
   const capturedStyle = options.style;
-  const fontConfig = STYLE_FONTS[capturedStyle];
+  const fontConfig = SCRIPT_FONTS[capturedStyle];
   const captionLine1 = ar.studio.captionLine1;
   const captionLine2 = ar.studio.captionLine2;
 
@@ -199,7 +174,7 @@ export async function exportKeepsake(options: ExportKeepsakeOptions): Promise<vo
 
   for (let physicalSize = 140; physicalSize >= 28; physicalSize -= 1) {
     const logicalSize = physicalSize / SCALE;
-    ctx.font = `${fontConfig.weight} ${logicalSize}px ${fontConfig.stack}`;
+    ctx.font = `${fontConfig.weight} ${logicalSize}px ${fontConfig.canvasStack}`;
     const bounds = measureTextBounds(ctx, capturedName, logicalSize);
     const totalHeight = bounds.ascent + bounds.descent;
     const topEdge = OPTICAL_CENTER_Y - totalHeight / 2;
@@ -218,7 +193,7 @@ export async function exportKeepsake(options: ExportKeepsakeOptions): Promise<vo
   }
 
   const finalLogicalNameSize = chosenPhysicalSize / SCALE;
-  ctx.font = `${fontConfig.weight} ${finalLogicalNameSize}px ${fontConfig.stack}`;
+  ctx.font = `${fontConfig.weight} ${finalLogicalNameSize}px ${fontConfig.canvasStack}`;
   ctx.fillStyle = "#171310";
 
   let nameBaselineY = OPTICAL_CENTER_Y + (chosenBounds.ascent - chosenBounds.descent) / 2;

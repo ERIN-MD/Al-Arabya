@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { requestScrollRecompute, useScrollFrame } from "./useScrollProgress";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { requestScrollRecompute, useScrollFrame, type ScrollSnapshot } from "./useScrollProgress";
 
 export type NavSectionId =
   | "hero"
@@ -13,7 +13,17 @@ export type NavSectionId =
   | "watch"
   | "sources";
 
-const SECTION_THRESHOLD_Y = 96;
+const PROGRAMMATIC_LOCK_MS = 750;
+const BOTTOM_PROXIMITY_PX = 24;
+const SCROLL_INTERRUPT_KEYS = new Set<string>([
+  "ArrowUp",
+  "ArrowDown",
+  "PageUp",
+  "PageDown",
+  "Home",
+  "End",
+  " ",
+]);
 
 interface TrackedLandmark {
   readonly id: string;
@@ -50,11 +60,25 @@ const NAV_TARGET_SET = new Set<string>([
   "sources",
 ]);
 
-function resolveActiveSection(): NavSectionId {
+function computeAdaptiveThreshold(viewportHeight: number): number {
+  return Math.min(180, Math.max(100, Math.round(viewportHeight * 0.25)));
+}
+
+function resolveActiveSection(snapshot: ScrollSnapshot): NavSectionId {
   if (typeof document === "undefined") {
     return "hero";
   }
 
+  const scrollHeight = document.documentElement.scrollHeight || 0;
+  if (
+    scrollHeight > 0 &&
+    snapshot.viewportHeight > 0 &&
+    snapshot.scrollY + snapshot.viewportHeight >= scrollHeight - BOTTOM_PROXIMITY_PX
+  ) {
+    return "sources";
+  }
+
+  const thresholdY = computeAdaptiveThreshold(snapshot.viewportHeight);
   let current: NavSectionId = "hero";
 
   for (const landmark of TRACKED_LANDMARKS) {
@@ -65,7 +89,7 @@ function resolveActiveSection(): NavSectionId {
       continue;
     }
     const { top } = el.getBoundingClientRect();
-    if (top <= SECTION_THRESHOLD_Y) {
+    if (top <= thresholdY) {
       current = landmark.navTarget;
     }
   }
@@ -75,11 +99,33 @@ function resolveActiveSection(): NavSectionId {
 
 export function useActiveSection(): NavSectionId {
   const [activeId, setActiveId] = useState<NavSectionId>("hero");
+  const lockedTargetRef = useRef<NavSectionId | null>(null);
+  const lockUntilRef = useRef<number>(0);
 
-  const recompute = useCallback(() => {
-    const next = resolveActiveSection();
-    setActiveId((prev) => (prev === next ? prev : next));
+  const clearLock = useCallback(() => {
+    lockedTargetRef.current = null;
+    lockUntilRef.current = 0;
   }, []);
+
+  const recompute = useCallback(
+    (snapshot: ScrollSnapshot) => {
+      const resolved = resolveActiveSection(snapshot);
+      const lockedTarget = lockedTargetRef.current;
+
+      if (lockedTarget !== null) {
+        const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+        if (now >= lockUntilRef.current || resolved === lockedTarget) {
+          clearLock();
+        } else {
+          setActiveId((prev) => (prev === lockedTarget ? prev : lockedTarget));
+          return;
+        }
+      }
+
+      setActiveId((prev) => (prev === resolved ? prev : resolved));
+    },
+    [clearLock],
+  );
 
   useScrollFrame(recompute);
 
@@ -93,7 +139,7 @@ export function useActiveSection(): NavSectionId {
       if (!(target instanceof Element)) {
         return;
       }
-      const anchor = target.closest('header nav a[href^="#"]');
+      const anchor = target.closest('header a[href^="#"]');
       if (!(anchor instanceof HTMLAnchorElement)) {
         return;
       }
@@ -101,23 +147,52 @@ export function useActiveSection(): NavSectionId {
       const rawId = href ? href.slice(1) : "";
       if (NAV_TARGET_SET.has(rawId)) {
         const nextId = rawId as NavSectionId;
+        lockedTargetRef.current = nextId;
+        lockUntilRef.current =
+          (typeof performance !== "undefined" ? performance.now() : Date.now()) +
+          PROGRAMMATIC_LOCK_MS;
         setActiveId((prev) => (prev === nextId ? prev : nextId));
       }
       requestScrollRecompute();
     };
 
+    const handleUserInterrupt = () => {
+      if (lockedTargetRef.current !== null) {
+        clearLock();
+        requestScrollRecompute();
+      }
+    };
+
+    const handleKeyDownInterrupt = (event: KeyboardEvent) => {
+      if (lockedTargetRef.current !== null && SCROLL_INTERRUPT_KEYS.has(event.key)) {
+        clearLock();
+        requestScrollRecompute();
+      }
+    };
+
     const handleHashChange = () => {
+      const locked = lockedTargetRef.current;
+      if (locked !== null && window.location.hash === `#${locked}`) {
+        return;
+      }
+      clearLock();
       requestScrollRecompute();
     };
 
     document.addEventListener("click", handleClick, { passive: true });
+    window.addEventListener("wheel", handleUserInterrupt, { passive: true });
+    window.addEventListener("touchstart", handleUserInterrupt, { passive: true });
+    window.addEventListener("keydown", handleKeyDownInterrupt, { passive: true });
     window.addEventListener("hashchange", handleHashChange, { passive: true });
 
     return () => {
       document.removeEventListener("click", handleClick);
+      window.removeEventListener("wheel", handleUserInterrupt);
+      window.removeEventListener("touchstart", handleUserInterrupt);
+      window.removeEventListener("keydown", handleKeyDownInterrupt);
       window.removeEventListener("hashchange", handleHashChange);
     };
-  }, []);
+  }, [clearLock]);
 
   return activeId;
 }

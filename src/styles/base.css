@@ -7,6 +7,7 @@
 html {
   scroll-padding-top: 80px;
   scroll-behavior: smooth;
+  overflow-x: clip;
   background-color: var(--paper);
   color: var(--ink);
   font-family: "Noto Naskh Arabic", "Amiri", serif;
@@ -18,6 +19,7 @@ html {
 body {
   margin: 0;
   min-block-size: 100svh;
+  overflow-x: clip;
   background-color: var(--paper);
   background-image:
     radial-gradient(circle 1.5px at 14% 210px, rgba(23, 19, 16, 0.09) 0 99%, transparent 100%),
@@ -56,26 +58,32 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: "Aref Ruqaa", "Amiri", serif;
   font-weight: 700;
   line-height: var(--lh-head);
   color: var(--ink);
 }
 
 h1 {
+  font-family: "Aref Ruqaa", "Amiri", serif;
   font-size: var(--fs-hero);
   line-height: 1.15;
 }
 
+h2,
+h3,
+h4 {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+}
+
 h2 {
   font-size: var(--fs-h2);
-  line-height: var(--lh-head);
+  line-height: 1.35;
 }
 
 h3,
 h4 {
   font-size: var(--fs-h3);
-  line-height: 1.35;
+  line-height: 1.45;
 }
 
 p {

@@ -17,6 +17,6 @@
   --gold-text:#76561A;
   --paper-overlay:rgba(251,246,236,.98);
   --gutter:clamp(20px,5vw,48px);
-  --section-space:clamp(56px,8vw,112px);
+  --section-space:clamp(44px,6vw,84px);
   --measure:60ch;
 }

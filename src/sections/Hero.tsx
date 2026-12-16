@@ -24,6 +24,17 @@ export function Hero() {
               focusable="false"
             >
               <text
+                className="hero-word-base"
+                x={180}
+                y={111}
+                textAnchor="middle"
+                direction="rtl"
+                fontFamily='"Aref Ruqaa", "Amiri", serif'
+                fontSize={91}
+              >
+                {ar.hero.word}
+              </text>
+              <text
                 className="hero-word-outline"
                 x={180}
                 y={111}

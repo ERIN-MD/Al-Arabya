@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ar } from "../content/ar";
+import { useStyleTransition } from "../lib/motion";
 import {
   AlphabetMark,
   CalligrapherMark,
@@ -13,21 +14,12 @@ import {
 } from "../components/ornaments";
 import { Reveal } from "../components/Reveal";
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export function Letter() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [hasCalligrapherOverflow, setHasCalligrapherOverflow] = useState(false);
 
   const [styleIndex, setStyleIndex] = useState(0);
-  const [isFading, setIsFading] = useState(false);
-  const fadeFrame1Ref = useRef<number | null>(null);
-  const fadeFrame2Ref = useRef<number | null>(null);
+  const { isFading, triggerFade } = useStyleTransition();
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -61,24 +53,6 @@ export function Letter() {
     };
   }, []);
 
-  const cancelPendingFade = useCallback(() => {
-    if (typeof window === "undefined") return;
-    if (fadeFrame1Ref.current !== null) {
-      window.cancelAnimationFrame(fadeFrame1Ref.current);
-      fadeFrame1Ref.current = null;
-    }
-    if (fadeFrame2Ref.current !== null) {
-      window.cancelAnimationFrame(fadeFrame2Ref.current);
-      fadeFrame2Ref.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      cancelPendingFade();
-    };
-  }, [cancelPendingFade]);
-
   const selectStyle = useCallback(
     (nextIndex: number) => {
       const clamped = Math.min(
@@ -89,24 +63,10 @@ export function Letter() {
         return;
       }
 
-      cancelPendingFade();
       setStyleIndex(clamped);
-
-      if (prefersReducedMotion() || typeof window === "undefined") {
-        setIsFading(false);
-        return;
-      }
-
-      setIsFading(true);
-      fadeFrame1Ref.current = window.requestAnimationFrame(() => {
-        fadeFrame1Ref.current = null;
-        fadeFrame2Ref.current = window.requestAnimationFrame(() => {
-          fadeFrame2Ref.current = null;
-          setIsFading(false);
-        });
-      });
+      triggerFade();
     },
-    [cancelPendingFade, styleIndex],
+    [styleIndex, triggerFade],
   );
 
   const handleRangeChange = useCallback(

@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 import { ar } from "../content/ar";
+import { prefersReducedMotion } from "../lib/motion";
 import { ArrowUp, FooterRule } from "../components/ornaments";
 
 export function Footer() {
@@ -12,12 +13,9 @@ export function Footer() {
     if (!scrollTarget) return;
 
     event.preventDefault();
-    const reducedMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scrollTarget.scrollIntoView({
       block: "start",
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
 
     const focusTarget = heroHeading ?? heroSection;
@@ -37,11 +35,7 @@ export function Footer() {
             <FooterRule className="footer-rule-svg" />
             <p className="footer-project">{ar.footer.project}</p>
             <p className="footer-credit">
-              <span className="footer-credit-line">
-                <bdi lang="en" dir="ltr">
-                  {ar.footer.creditLine1}
-                </bdi>
-              </span>
+              <span className="footer-credit-line">{ar.footer.creditLine1}</span>
               <span className="footer-credit-line">
                 <bdi lang="en" dir="ltr">
                   {ar.footer.creditLine2}

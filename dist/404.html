@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>٤٠٤ — هذه الصفحة غير موجودة | العربية</title>
+    <meta name="theme-color" content="#FBF6EC" />
+    <meta name="robots" content="noindex" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #FBF6EC;
+        --paper-2: #F4ECE0;
+        --ink: #171310;
+        --ink-soft: #5A4B3C;
+        --gold: #B4882F;
+        --gold-text: #8C6416;
+        --teal: #0E5A54;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--paper);
+        color: var(--ink);
+        font-family: "Noto Naskh Arabic", "Amiri", serif;
+        direction: rtl;
+      }
+
+      .not-found-page {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+      }
+
+      .not-found-card {
+        position: relative;
+        width: 100%;
+        max-width: 560px;
+        background-color: var(--paper-2);
+        border: 1.5px solid var(--gold);
+        padding: clamp(32px, 5vw, 52px) clamp(22px, 4vw, 44px);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .not-found-card::before {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border: 1px solid var(--gold);
+        opacity: 0.65;
+        pointer-events: none;
+      }
+
+      .not-found-code {
+        margin: 0;
+        font-family: "Amiri", "Noto Naskh Arabic", serif;
+        font-weight: 700;
+        font-size: clamp(3.25rem, 10vw, 5.25rem);
+        line-height: 1.05;
+        color: var(--gold-text);
+      }
+
+      .not-found-title {
+        margin: 0;
+        font-family: "Amiri", "Noto Naskh Arabic", serif;
+        font-weight: 700;
+        font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+        line-height: 1.35;
+        color: var(--ink);
+      }
+
+      .not-found-body {
+        margin: 0;
+        font-size: 1.0625rem;
+        line-height: 1.85;
+        color: var(--ink-soft);
+        max-width: 42ch;
+      }
+
+      .not-found-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 10px 24px;
+        margin-top: 8px;
+        border: 1px solid var(--teal);
+        background-color: var(--teal);
+        color: var(--paper);
+        font-family: "Noto Naskh Arabic", "Amiri", serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1.65;
+        text-decoration: none;
+        transition: background-color 180ms ease, border-color 180ms ease;
+      }
+
+      .not-found-btn:hover {
+        background-color: var(--ink);
+        border-color: var(--ink);
+      }
+
+      .not-found-btn:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .not-found-btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="not-found-page" aria-labelledby="not-found-title">
+      <section class="not-found-card">
+        <p class="not-found-code" aria-hidden="true">٤٠٤</p>
+        <h1 id="not-found-title" class="not-found-title">هذه الصفحة غير موجودة</h1>
+        <p class="not-found-body">
+          ربما تغيّر الرابط أو كُتب بشكل غير صحيح. يمكنك العودة إلى الصفحة الرئيسية لمتابعة حكاية اللغة العربية.
+        </p>
+        <a class="not-found-btn" href="/">العودة إلى الصفحة الرئيسية</a>
+      </section>
+    </main>
+  </body>
+</html>

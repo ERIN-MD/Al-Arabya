@@ -1,3 +1,10 @@
+export interface SourceItem {
+  readonly label: string;
+  readonly url: string;
+  readonly domain: string;
+  readonly tag?: string;
+}
+
 export const SITE_NAME = "العربية";
 export const SITE_TAGLINE = "حكاية اللغة في يومها العالمي";
 
@@ -10,6 +17,9 @@ export const ar = {
   nav: {
     skip: "تخطَّ إلى المحتوى",
     label: "أقسام الصفحة",
+    menuOpenLabel: "افتح قائمة الأقسام",
+    menuCloseLabel: "أغلق قائمة الأقسام",
+    menuButtonLabel: "الأقسام",
     items: [
       { id: "hero", label: "البداية" },
       { id: "numbers", label: "الأرقام" },
@@ -42,8 +52,6 @@ export const ar = {
     title: "العربية في أرقام",
     lead: "أربعة أرقام تختصر مكانة اللغة اليوم.",
     note: "كل رقم هنا له مصدره في آخر الصفحة.",
-    digits: "٠١٢٣٤٥٦٧٨٩",
-    decimalSep: "٫",
     figures: [
       {
         value: "+٤٠٠ مليون",
@@ -119,18 +127,18 @@ export const ar = {
     eraSuffix: "م",
     entries: [
       {
+        date: "قرون قبل الإسلام",
+        title: "العربية البائدة",
+        body: "نقوش لحيانية وثمودية وصفوية، وشعرٌ يُروى مشافهةً ولا يُدوَّن.",
+        side: "right",
+        mark: "twoDots",
+      },
+      {
         date: "٣٢٨م",
         title: "نقش النمارة",
         body: "من أقدم النصوص العربية المؤرَّخة، كُتب بالخط النبطي المتفرّع من الآرامية.",
-        side: "right",
-        mark: "doubleRule",
-      },
-      {
-        date: "قبل الإسلام",
-        title: "العربية البائدة",
-        body: "نقوش لحيانية وثمودية وصفوية، وشعرٌ يُروى مشافهةً ولا يُدوَّن.",
         side: "left",
-        mark: "twoDots",
+        mark: "doubleRule",
       },
       {
         date: "القرن الأول الهجري",
@@ -271,7 +279,7 @@ export const ar = {
       title: "مصر في الحكاية",
       body: "في سبتمبر ١٩٢٢ افتتح الملك فؤاد مدرسة تحسين الخطوط العربية المعروفة بمدرسة خليل أغا بالقاهرة، بعد أن كتب الشيخ محمد عبد العزيز الرفاعي مصحف الملك فؤاد. وتخرّجت أول دفعة سنة ١٩٢٦، وكان الأول على الدفعة محمد مصطفى المكاوي.",
     },
-    scriptsTitle: "ستة أنماط.. ست شخصيات",
+    scriptsTitle: "ستة أنماط… ست شخصيات",
     scripts: [
       {
         name: "الكوفي",
@@ -299,7 +307,7 @@ export const ar = {
       {
         name: "الرقعة",
         description:
-          "أسهل الأنماط وأسرعها في الكتابة اليومية، قُعّدت قواعده في القرن التاسع عشر الميلادي.",
+          "أسهل الأنماط وأسرعها في الكتابة اليومية، قُعّدت قواعدها في القرن التاسع عشر الميلادي.",
         mark: "ruqaa",
       },
       {
@@ -330,11 +338,17 @@ export const ar = {
   },
   studio: {
     eyebrow: "مِداد شخصي",
-    title: "اكتب اسمك.. واقرأه بلوحة",
+    title: "اكتب اسمك… واقرأه بلوحة",
     lead: "اسمك بالعربية يستحق أن يُرى، لا أن يُقرأ فقط.",
     fieldLabel: "اكتب اسمك هنا",
     placeholder: "مثل: عبدالرحمن",
     defaultName: "عبدالرحمن",
+    maxLength: 24,
+    counterSuffix: "حرفًا",
+    limitReached: "وصلت إلى الحد الأقصى (٢٤ حرفًا).",
+    truncatedNotice: "تم الاقتصار على ٢٤ حرفًا لتناسب اللوحة.",
+    emptyHint: "اكتب اسمك أولًا لتفعيل تنزيل اللوحة.",
+    samplePreviewBadge: "معاينة تجريبية — اكتب اسمك لتظهر لوحتك",
     styleGroupLabel: "اختر الخط",
     styleChosenPrefix: "الخط المختار: ",
     styles: [
@@ -356,7 +370,7 @@ export const ar = {
   },
   voices: {
     eyebrow: "لهجات حيّة",
-    title: "نفس السؤال.. ألف صوت",
+    title: "نفس السؤال… ألف صوت",
     lead: "العربية لغة واحدة، لكنها تُنطق بأصواتٍ لا تُحصى. اختر صوتًا واقرأ.",
     tablistLabel: "أصوات العربية",
     diagramCaption: "مخطط الأصوات",
@@ -379,14 +393,14 @@ export const ar = {
       {
         id: "levant",
         region: "الشام",
-        phrase: "شو الأخبار؟",
-        note: "في الشام نقول أيضًا: كيفك؟",
+        phrase: "كيفك؟",
+        note: "في الشام نقول أيضًا: شو الأخبار؟",
         mark: "openCircle",
       },
       {
         id: "maghreb",
         region: "المغرب",
-        phrase: "شنو الأخبار؟",
+        phrase: "اش خبارك؟",
         note: "في المغرب نقول أيضًا: لاباس؟",
         mark: "twoDots",
       },
@@ -478,7 +492,6 @@ export const ar = {
     eyebrow: "على طريق الكلمات",
     title: "كلمات عربية تسافر",
     lead: "نحو ٩٠٠ كلمة إنجليزية أصلها عربي حسب قاموس أكسفورد، ونحو ٨٪ من الإسبانية، وأكثر من ٣٠ لغة تُكتب بالحروف العربية.",
-    languageLabel: "الإنجليزية",
     loans: [
       {
         arabic: "الجبر",
@@ -529,7 +542,6 @@ export const ar = {
     statusLoading: "جارٍ تحميل المقطع…",
     statusFallback: "إذا لم يعمل المقطع هنا، افتحه على يوتيوب.",
     statusError: "تعذّر عرض المقطع هنا. افتحه على يوتيوب.",
-    offlineHint: "يمكنك فتح المقاطع على يوتيوب من الروابط أسفلها.",
     films: [
       {
         title: "آدم ومشمش يحتفلون باليوم العالمي للغة العربية",
@@ -550,13 +562,13 @@ export const ar = {
         cornerMark: "bracket",
       },
       {
-        title: "بيت الحكمة:",
-        description: "الغرفة البغدادية التي أنقذت علوم اليونان للعالم.",
-        href: "https://www.youtube.com/watch?v=tJUEet5ZXFw",
+        title: "بيت الحكمة",
+        description: "المأمون وبيت الحكمة: حين تُرجم العالم في بغداد.",
+        href: "https://www.youtube.com/watch?v=V3maiM-tMdI",
         cornerMark: "twinDiagonals",
       },
       {
-        title: "العلم:",
+        title: "العلم",
         description: "القوة التي صنعت العصر الذهبي للحضارة الإسلامية.",
         href: "https://www.youtube.com/watch?v=qRepS5oJa0w",
         cornerMark: "openSquare",
@@ -573,33 +585,86 @@ export const ar = {
     eyebrow: "ثبت القراءة",
     title: "المصادر",
     lead: "المراجع التي تستند إليها المعلومات الواردة في هذه الصفحة.",
+    accessDate: "تاريخ الاطلاع: ديسمبر ٢٠٢٦",
+    externalHint: "يفتح في تبويب جديد",
     numerals: ["١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "١٠", "١١", "١٢"],
     items: [
-      "اليونسكو — اليوم العالمي للغة العربية",
-      "اليونسكو — مقال اليوم العالمي للغة العربية ٢٠٢٦",
-      "الأمم المتحدة — اليوم العالمي للغة العربية",
-      "اليونسكو ٢٠٢٤ — أرقام الناطقين واللغات الرسمية والمحتوى الرقمي",
-      "مرصد التنوع اللغوي على الإنترنت — يوليو ٢٠٢٥",
-      "إحصاءات ويكيبيديا العربية",
-      "اليونسكو — الخط العربي في قائمة التراث غير المادي",
-      "الخط المنسوب والأقلام الستة — متحف الفن الإسلامي",
-      "تاريخ اللغة العربية — ويكيبيديا",
-      "مجمع اللغة العربية بدمشق — دراسة عن العربيزي",
-      "الجزيرة نت — أثر العربية في لغات العالم",
-      "بوابة الأهرام — مئة عام على مدرسة تحسين الخطوط",
-    ],
+      {
+        label: "اليونسكو — اليوم العالمي للغة العربية",
+        url: "https://www.unesco.org/ar/days/arabic-language",
+        domain: "unesco.org",
+      },
+      {
+        label: "اليونسكو — اليوم العالمي للغة العربية ٢٠٢٦",
+        url: "https://www.unesco.org/en/articles/world-arabic-language-day-2026",
+        domain: "unesco.org",
+      },
+      {
+        label: "الأمم المتحدة — اليوم العالمي للغة العربية (القرار ٣١٩٠)",
+        url: "https://www.un.org/ar/observances/arabiclanguageday",
+        domain: "un.org",
+      },
+      {
+        label: "اليونسكو ٢٠٢٤ — أرقام الناطقين واللغات الرسمية والمحتوى الرقمي",
+        url: "https://www.unesco.org/en/articles/world-arabic-language-day-2024",
+        domain: "unesco.org",
+      },
+      {
+        label: "مرصد التنوع اللغوي على الإنترنت — يوليو ٢٠٢٥",
+        url: "https://www.obdilci.org/projects/mecildi/www-state-of-multilingualism/",
+        domain: "obdilci.org",
+      },
+      {
+        label: "إحصاءات ويكيبيديا العربية",
+        url: "https://ar.wikipedia.org/wiki/Special:Statistics",
+        domain: "ar.wikipedia.org",
+      },
+      {
+        label: "اليونسكو — الخط العربي في قائمة التراث غير المادي (01718)",
+        url: "https://ich.unesco.org/ar/RL/arabic-calligraphy-knowledge-skills-and-practices-01718",
+        domain: "ich.unesco.org",
+      },
+      {
+        label: "الخط المنسوب والأقلام الستة — متحف أشموليان (مركز يوسف جميل)",
+        url: "https://jameelcentre.ashmolean.org/collection/6980/9992/9995",
+        domain: "jameelcentre.ashmolean.org",
+      },
+      {
+        label: "تاريخ اللغة العربية — ويكيبيديا",
+        url: "https://ar.wikipedia.org/wiki/%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE_%D8%A7%D9%84%D9%84%D8%BA%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9",
+        domain: "ar.wikipedia.org",
+      },
+      {
+        label: "دراسة أكاديمية حول ظاهرة العربيزي وأثرها في العربية",
+        url: "https://asjp.cerist.dz/en/article/228876",
+        domain: "asjp.cerist.dz",
+      },
+      {
+        label: "الكلمات الإنجليزية ذات الأصل العربي (قاموس أكسفورد) — ويكيبيديا",
+        url: "https://en.wikipedia.org/wiki/List_of_English_words_of_Arabic_origin",
+        domain: "en.wikipedia.org",
+      },
+      {
+        label: "مدرسة تحسين الخطوط العربية (١٩٢٢) — ويكيبيديا",
+        url: "https://ar.wikipedia.org/wiki/%D9%85%D8%AF%D8%B1%D8%B3%D8%A9_%D8%AA%D8%AD%D8%B3%D9%8A%D9%86_%D8%A7%D9%84%D8%AE%D8%B7%D9%88%D8%B7",
+        domain: "ar.wikipedia.org",
+      },
+    ] as readonly SourceItem[],
   },
   footer: {
     project: `${SITE_NAME} — مشروع طالبي بمناسبة اليوم العالمي للغة العربية ٢٠٢٦.`,
-    creditLine1: "Made By",
-    creditLine2: "Class B2 - WE-Alex",
-    authorPrefix: "إعداد: ",
-    classPrefix: "الصف ",
-    sep: " — ",
+    creditLine1: "إعداد طلاب الصف B2",
+    creditLine2: "WE-Alex",
     school: "مدرسة وي للتكنولوجيا التطبيقية، بكوس، الإسكندرية.",
     disclaimer:
       "هذا الموقع مشروع طالبي، ولا يمثل منظمة اليونسكو ولا الأمم المتحدة، وكل المعلومات من مصادرها المذكورة أعلاه.",
     backToTop: "العودة إلى الأعلى",
+  },
+  notFound: {
+    code: "٤٠٤",
+    title: "هذه الصفحة غير موجودة",
+    body: "ربما تغيّر الرابط أو كُتب بشكل غير صحيح. يمكنك العودة إلى الصفحة الرئيسية لمتابعة حكاية اللغة العربية.",
+    backHome: "العودة إلى الصفحة الرئيسية",
   },
 } as const;
 

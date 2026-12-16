@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  prefersReducedMotion,
+  subscribeReducedMotion,
+  toArabicIndicDigits,
+} from "../lib/motion";
 
 const ARABIC_INDIC_ZERO = 0x0660;
 const ARABIC_DECIMAL_SEP = "\u066b";
@@ -13,22 +18,6 @@ interface ParsedCounter {
 }
 
 const NUMBER_PATTERN = /^([^\u0660-\u0669]*)([\u0660-\u0669]+(?:\u066b[\u0660-\u0669]+)?)(.*)$/;
-
-function toArabicIndicDigits(value: number, decimals: number): string {
-  const fixed = value.toFixed(decimals);
-  let out = "";
-  for (let i = 0; i < fixed.length; i += 1) {
-    const code = fixed.charCodeAt(i);
-    if (code >= 48 && code <= 57) {
-      out += String.fromCharCode(ARABIC_INDIC_ZERO + (code - 48));
-    } else if (fixed[i] === ".") {
-      out += ARABIC_DECIMAL_SEP;
-    } else {
-      out += fixed[i];
-    }
-  }
-  return out;
-}
 
 function parseArabicNumberString(raw: string): ParsedCounter {
   const match = NUMBER_PATTERN.exec(raw);
@@ -81,13 +70,6 @@ function formatAtProgress(parsed: readonly ParsedCounter[], eased: number): stri
   });
 }
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return true;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export function useCounters(
   containerRef: RefObject<HTMLElement | null>,
   targets: readonly string[],
@@ -98,7 +80,9 @@ export function useCounters(
 
   const doneRef = useRef(false);
   const [values, setValues] = useState<string[]>(() => {
-    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+    const hasMatchMedia =
+      typeof window !== "undefined" && typeof window.matchMedia === "function";
+    if (!hasMatchMedia || prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
       doneRef.current = true;
       return finalValues;
     }
@@ -116,11 +100,6 @@ export function useCounters(
       return;
     }
 
-    const mediaQuery =
-      typeof window.matchMedia === "function"
-        ? window.matchMedia("(prefers-reduced-motion: reduce)")
-        : null;
-
     let rafId: number | null = null;
     let observer: IntersectionObserver | null = null;
 
@@ -137,7 +116,11 @@ export function useCounters(
       setValues(finalValues);
     };
 
-    if (mediaQuery?.matches || typeof IntersectionObserver === "undefined") {
+    if (
+      typeof window.matchMedia !== "function" ||
+      prefersReducedMotion() ||
+      typeof IntersectionObserver === "undefined"
+    ) {
       finishImmediately();
       return;
     }
@@ -182,19 +165,11 @@ export function useCounters(
     );
     observer.observe(el);
 
-    const handleMotionChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
+    const unsubscribeMotion = subscribeReducedMotion((reduced) => {
+      if (reduced) {
         finishImmediately();
       }
-    };
-
-    if (mediaQuery) {
-      if (typeof mediaQuery.addEventListener === "function") {
-        mediaQuery.addEventListener("change", handleMotionChange);
-      } else {
-        mediaQuery.addListener(handleMotionChange);
-      }
-    }
+    });
 
     return () => {
       if (rafId !== null) {
@@ -205,13 +180,7 @@ export function useCounters(
         observer.disconnect();
         observer = null;
       }
-      if (mediaQuery) {
-        if (typeof mediaQuery.removeEventListener === "function") {
-          mediaQuery.removeEventListener("change", handleMotionChange);
-        } else {
-          mediaQuery.removeListener(handleMotionChange);
-        }
-      }
+      unsubscribeMotion();
     };
   }, [containerRef, finalValues, parsed]);
 

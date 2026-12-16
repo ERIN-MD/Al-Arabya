@@ -18,7 +18,7 @@ type PendingFocus =
   | { type: "trigger"; index: number }
   | null;
 
-function buildEmbedUrl(watchHref: string, anchorHref: string | null): string | null {
+function extractYouTubeId(watchHref: string, anchorHref?: string | null): string | null {
   try {
     const parsed = new URL(watchHref);
     if (
@@ -38,20 +38,25 @@ function buildEmbedUrl(watchHref: string, anchorHref: string | null): string | n
     if (!videoId || !VIDEO_ID_PATTERN.test(videoId)) {
       return null;
     }
-    const embedUrl = new URL(parsed.origin);
-    embedUrl.pathname = `/embed/${videoId}`;
-    embedUrl.search = "";
-    embedUrl.hash = "";
-    return embedUrl.toString();
+    return videoId;
   } catch {
     return null;
   }
+}
+
+function buildEmbedUrl(watchHref: string, anchorHref: string | null): string | null {
+  const videoId = extractYouTubeId(watchHref, anchorHref);
+  if (!videoId) {
+    return null;
+  }
+  return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
 }
 
 export function Watch() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [activeEmbedUrl, setActiveEmbedUrl] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<Record<number, FilmStatus>>({});
+  const [thumbErrors, setThumbErrors] = useState<Record<number, boolean>>({});
 
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const anchorRefs = useRef<Array<HTMLAnchorElement | null>>([]);
@@ -170,6 +175,15 @@ export function Watch() {
     const film = ar.watch.films[index];
     const isOpen = activeIndex === index && activeEmbedUrl !== null;
     const status = statuses[index];
+    const videoId = extractYouTubeId(film.href);
+    const hasThumb = videoId !== null && !thumbErrors[index];
+    const triggerClasses = [
+      "film-trigger",
+      isLead ? "film-trigger--lead" : "",
+      hasThumb ? "film-trigger--has-thumb" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
 
     return (
       <article
@@ -183,15 +197,32 @@ export function Watch() {
             triggerRefs.current[index] = node;
           }}
           type="button"
-          className={isLead ? "film-trigger film-trigger--lead" : "film-trigger"}
+          className={triggerClasses}
           aria-label={`${ar.watch.playLabelPrefix}${film.title}`}
           hidden={isOpen}
           onClick={() => handleOpen(index)}
         >
-          <span className="film-play-icon" aria-hidden="true">
-            <PlayIcon className="film-play-svg" />
+          {hasThumb && (
+            <>
+              <img
+                className="film-thumb"
+                src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                onError={() => {
+                  setThumbErrors((prev) => (prev[index] ? prev : { ...prev, [index]: true }));
+                }}
+              />
+              <span className="film-trigger-scrim" aria-hidden="true" />
+            </>
+          )}
+          <span className="film-trigger-content">
+            <span className="film-play-icon" aria-hidden="true">
+              <PlayIcon className="film-play-svg" />
+            </span>
+            <span>{ar.watch.playLabel}</span>
           </span>
-          <span>{ar.watch.playLabel}</span>
           <FilmCornerMark kind={film.cornerMark} className="film-corner-mark" />
         </button>
 
@@ -214,6 +245,7 @@ export function Watch() {
                 height={315}
                 loading="lazy"
                 title={film.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
                 src={activeEmbedUrl}
