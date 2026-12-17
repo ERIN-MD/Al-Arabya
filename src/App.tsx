@@ -33,6 +33,12 @@ export function App() {
     }
   }, [isHome]);
 
+  useEffect(() => {
+    if (!isHome || !window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, [isHome]);
+
   if (!isHome) {
     return (
       <>
