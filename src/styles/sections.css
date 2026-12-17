@@ -2662,10 +2662,10 @@
   font-weight: 700;
   font-size: var(--fs-h3);
   line-height: 1.5;
-  color: var(--seal);
+  color: var(--ink-muted);
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
-  text-decoration-color: var(--seal);
+  text-decoration-color: var(--ink-muted);
 }
 
 .proof-correct {
