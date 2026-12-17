@@ -5,7 +5,7 @@
 }
 
 html {
-  scroll-padding-top: 80px;
+  scroll-padding-top: var(--header-height);
   scroll-behavior: smooth;
   overflow-x: clip;
   background-color: var(--paper);
@@ -155,7 +155,11 @@ main:focus {
 main > section {
   position: relative;
   padding-block: var(--section-space);
-  scroll-margin-top: 80px;
+  scroll-margin-top: 0;
+}
+
+main[id]:not(section) {
+  scroll-margin-top: 16px;
 }
 
 .wrap {
