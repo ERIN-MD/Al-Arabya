@@ -33,7 +33,6 @@ export function Footer() {
         <div className="footer-grid">
           <div className="footer-colophon">
             <FooterRule className="footer-rule-svg" />
-            <p className="footer-project">{ar.footer.project}</p>
             <p className="footer-credit">
               <span className="footer-credit-line">{ar.footer.creditLine1}</span>
               <span className="footer-credit-line">
@@ -42,8 +41,6 @@ export function Footer() {
                 </bdi>
               </span>
             </p>
-            <p className="footer-author">{ar.footer.school}</p>
-            <p className="footer-disclaimer">{ar.footer.disclaimer}</p>
           </div>
 
           <div className="footer-back-wrap">
