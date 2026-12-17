@@ -12,7 +12,6 @@ import { Voices } from "./sections/Voices";
 import { Fix } from "./sections/Fix";
 import { Poetry } from "./sections/Poetry";
 import { Words } from "./sections/Words";
-import { Watch } from "./sections/Watch";
 import { Sources } from "./sections/Sources";
 import { Footer } from "./sections/Footer";
 
@@ -87,7 +86,6 @@ export function App() {
         <Fix />
         <Poetry />
         <Words />
-        <Watch />
         <Sources />
       </main>
       <Footer />
