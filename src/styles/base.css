@@ -305,3 +305,9 @@ main[id]:not(section) {
     display: none;
   }
 }
+
+
+h1,
+h2 {
+  text-shadow: 0 1px 0 var(--gold-soft), 0 4px 18px rgba(180, 136, 47, 0.22);
+}
