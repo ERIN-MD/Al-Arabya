@@ -15,9 +15,26 @@
   --fs-small:.85rem;
   --lh-body: 1.95;  --lh-head: 1.25;
   --frame:#D4B56C;
-  --gold-text:#76561A;
+  --gold-text:#6B4D14;
+  --green-text:#226326;
+  --ink-muted:#665E56;
   --paper-overlay:rgba(251,246,236,.98);
   --gutter:clamp(20px,5vw,48px);
   --section-space:clamp(44px,6vw,84px);
   --measure:60ch;
+  --header-height:64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:#14100B; --paper-2:#1E1810; --paper-3:#2A2114;
+    --ink:#F3E7D0; --ink-soft:#D8C9A8; --ink-faint:#A89880;
+    --gold:#D4AF37; --gold-soft:#E3C87E; --teal:#5DA9D6; --seal:#7FB069;
+    --blue:#5DA9D6; --blue-deep:#8FC3E4; --green:#7FB069; --green-soft:#A8C686;
+    --line:rgba(243,231,208,.16);
+    --frame:#B4882F;
+    --gold-text:#E3C87E;
+    --green-text:#A8C686;
+    --paper-overlay:rgba(20,16,11,.98);
+  }
 }
