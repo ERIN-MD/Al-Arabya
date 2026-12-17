@@ -1,7 +1,8 @@
 :root {
   --paper:#FBF6EC; --paper-2:#F3E7D0; --paper-3:#EADCC0;
   --ink:#171310; --ink-soft:#4A423B; --ink-faint:#8B8178;
-  --gold:#B4882F; --gold-soft:#E3C87E; --teal:#0E5A54; --seal:#8A2E36;
+  --gold:#B4882F; --gold-soft:#E3C87E; --teal:#1D6FA5; --seal:#2E7D32;
+  --blue:#1D6FA5; --blue-deep:#0F4C75; --green:#2E7D32; --green-soft:#7FB069;
   --line:rgba(23,19,16,.14);
   --shadow:0 12px 30px rgba(23,19,16,.10);
   --radius:14px;
